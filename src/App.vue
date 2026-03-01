@@ -1,5 +1,7 @@
 <template>
   <div>
+    <!-- vue utilizes the {{  }}  syntax denoted as mustache notation - whatever is in the syntax is treated as a js expression and vue will insert the result in the DOM at desired location-->
+     <!-- This is a fundamental concept used to bind data from script to template. Abstracting away getElementFromId and other direct DOM functions-->
     <h1>{{ message }}</h1>
     <hr>
     <h1>number: {{ num }}</h1>
