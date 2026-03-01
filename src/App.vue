@@ -1,5 +1,8 @@
 <template>
   <h1>{{ message }}</h1>
+  <!-- v-bind is a directive used to bind a js expression to a html attribute. -->
+   <!-- Enables the ability to dynamically set one or more attributes of an html element to a value of a js expression -->
+   <!-- One important use case is manipulating an html element's classlist and inline styles-->
   <img v-bind:src="imageUrl" alt="" />
   <br />
   <!-- Since v-bind is so commonly used, it has a shorthand syntax -->
