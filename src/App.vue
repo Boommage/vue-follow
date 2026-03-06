@@ -1,103 +1,141 @@
 <template>
   <h1>{{ message }}</h1>
-  <button @click="sortUsersByAge">Sort Users By Age</button>
-  <button @click="hideInactive = !hideInactive">
-    {{ toggleButtonName }}
-  </button>
-  <!-- There is a problem with this line -->
-  <!-- We are coupling the computing logic with the UI -->
-  <!-- This problem can be resolved via. Computed Properties -->
-  <h2>Number of active users (computed property): {{ numOfActiveUsers }}</h2>
-  <h2>Number of active users (computed property): {{ numOfActiveUsers }}</h2>
-  <h2>Number of active users (computed property): {{ numOfActiveUsers }}</h2>
-  <!-- Computed properties are cached based on their reactive dependencies -->
-   <!-- A computer property will only re-evaluate when some of its reactive dependencies have changed -->
-   <!-- Hence the function call is printed 3 times while the computed property only prints once -->
-  <h2>Number of active users (function call): {{ computeNumOfActiveUsers() }}</h2>
-  <h2>Number of active users (function call): {{ computeNumOfActiveUsers() }}</h2>
-  <h2>Number of active users (function call): {{ computeNumOfActiveUsers() }}</h2>
 
-  
-  <table>
-    <tr>
-      <th>Index</th>
-      <th>Id</th>
-      <th>Name</th>
-      <th>Age</th>
-      <th>Operation</th>
-    </tr>
-    <tr v-for="(user, index) in filteredUsers" :key="user.id">
-      <td>{{ index + 1 }}</td>
-      <td>{{ user.id }}</td>
-      <td :class="{ inactive: !user.isActive }">
-        {{ user.name }}
-      </td>
-      <td>{{ user.age }}</td>
-      <td>
-        <button @click="user.isActive = !user.isActive">
-          {{ user.isActive ? "Deactivate" : "Restore" }}
-        </button>
-      </td>
-    </tr>
-  </table>
+  <div class="card">
+    <h1>Scenario 1: Watch a "ref(primitive value)"</h1>
+    <h2>Number: {{ num }}</h2>
+    <button @click="num++">Increment number by 1</button>
+  </div>
+
+  <div class="card">
+    <h1>Scenario 2: Watch a property in "ref(object)"</h1>
+    <h2>Name: {{ wizard1.name }}</h2>
+    <h2>Wand: {{ wizard1.wand }}</h2>
+    <button @click="wizard1.name = wizard1.name.toUpperCase()">Change name to uppercase</button>
+    <button @click="changeWizard1Wand">Change wand</button>
+    <button @click="wizard1.wand.core = 'Unicorn hair'">Change wand core</button>
+  </div>
+
+  <div class="card">
+    <h1>Scenario 3: Watch a "ref(object)"</h1>
+    <h2>Name: {{ wizard2.name }}</h2>
+    <h2>Wand: {{ wizard2.wand }}</h2>
+    <button @click="wizard2.name = wizard2.name.toUpperCase()">
+      Change name to upper case
+    </button>
+    <button @click="wizard2.wand.core = 'Phoenix feather'">
+      Change wand core
+    </button>
+    <button @click="changeWizard">Change wizard</button>
+  </div>
 </template>
 
 <script setup>
-//computed props allow you to define a property that is calculated based on other data properties in the vue component
-  //if any dependencies change, vue automatically recalculates the computed property and updates the DOM accordingly
-//IMPORTANT!! Computed properties should only perform pure computation with no side effects
-  //aka DO NOT: Mutate other state, make async requests, or mutate the DOM inside a computed property
-import { computed, ref } from "vue";
+//how is a watcher diff from a computer prop
+//A computed property is not allowed for send data to local storage, a watcher is
+//fundamentally, a watchers role is to perform expensive operations in response to data changes - they make side effects
+import { ref, watch } from 'vue'
 
-let message = ref("Hello, Computed Properties!");
+let message = ref('Hello, Watchers!')
 
-const users = ref([
-  { id: 1001, name: "John Smith", age: 26, isActive: false },
-  { id: 1002, name: "Tom Doe", age: 16, isActive: false },
-  { id: 1003, name: "Frankin Wong", age: 18, isActive: true },
-]);
+// Scenario 3: Watch a ref(object)
+let wizard2 = ref({
+  id: 1003,
+  name: 'Ron Weasley',
+  house: 'Gryffindor',
+  age: 17,
+  wand: {
+    core: 'Unicorn hair',
+    wood: 'Willow'
+  }
+})
 
-let hideInactive = ref(false);
+function changeWizard() {
+  wizard2.value = {
+    id: 1002,
+    name: 'Hermione Granger',
+    house: 'Gryffindor',
+    age: 17,
+    wand: {
+      core: 'Dragon heartstring',
+      wood: 'Vine'
+    }
+  }
+} 
 
-function sortUsersByAge() {
-  users.value.sort((a, b) => a.age - b.age);
+watch(wizard2, (newVal, oldVal) => {
+  console.log("Watch a ref(object): wizard2 changes",newVal,oldVal);
+  
+}, {deep: true})
+
+// Scenario 2: Watch a property in a ref(object)
+let wizard1 = ref({
+  id: 1001,
+  name: 'Harry Potter',
+  house: 'Gryffindor',
+  age: 17,
+  wand: {
+    core: 'Phoenix feather',
+    wood: 'Holly'
+  }
+})
+
+function changeWizard1Wand() {
+  wizard1.value.wand = {
+    core: 'Dragon heartstring',
+    wood: 'Vine'
+  }
 }
+//we can not watch wizard1.value.name bc it is not a valid watch src - to fix this, change to a function that returns the val
+watch(() => wizard1.value.name, (newVal, oldVal) => {
+  console.log("Watch a prop in a ref(object): wizard1 name changes",newVal, oldVal);
+})
 
-let toggleButtonName = computed(() =>
-  hideInactive.value ? "Show All" : "Hide Inactive",
-);
+//this function only gets called when the entire object gets changed not just an element of the object
+//it actually is looking at the address of the object - when a new object is made, a new address is made - not the case for internal changes 
+//this can be fixed by implementing the option deep: true
+watch(() => wizard1.value.wand, (newVal, oldVal) => {
+  console.log("Watch a prop in a ref(object): wizard1 wand changes",newVal, oldVal);
+  //If we do this however, the print will display the same object and not the changes - reminder b/c the address has not changed
+}, {deep: true})
 
-//computed method that takes a function as an argument and returns a value - this value is automatically a ref object
-//note - users is a ref object. For convince vue unwraps the ref object in mustache notation but not in script.
-//Hence we need to use users.value
+// Scenario 1: Watch a ref(primitive value), this is a common scenario.
+let num = ref(1)
 
-//A computed property automatically tracks its reactive dependencies
-let numOfActiveUsers = computed(() => {
-  console.log("computer prop");
-  return users.value.filter((user) => user.isActive).length;
-});
+//watch method takes two args; 
+  // 1. A watch src - can only be a getter effect function, a ref, a reactive object, or an arr of these types
+  // 2. A function w/ 2 args(newVal, oldVal) - which are the old and new val of the value on the watch
+//by default a watcher is lazy - the function wont be called until the src has changed
+let stopWatch = watch(num, (oldVal, newVal) => {
+  console.log("Watch a ref(primitive value): number changes", newVal, oldVal)
+  //for some reason my program stops at 6 not 5 and idk why...
+  if(newVal > 5) {
+    stopWatch()
+  }
+  //by implementing this immediate: true as a third param we make the watcher callback when the page is loaded - eager watcher
+}, {immediate: true})
 
-//the logic of this function call and the computed property above is the exact same
-let computeNumOfActiveUsers = () => {
-  console.log("function call");
 
-  return users.value.filter((user) => user.isActive).length;
-};
-
-//remember that since the value returned from a computed method is a ref, you must use value to get the actual value
-console.log(numOfActiveUsers.value);
-
-//this var is too attempt to not modify the original val but declare a new arr
-let filteredUsers = computed(() =>
-  hideInactive.value
-    ? users.value.filter((user) => user.isActive)
-    : users.value,
-);
+// Scenario 4: Watch an array of ref(primitive value), a property of a ref(object), and a ref(object)
+//the first argument is an array that has a ref primitive, a function that returns a prop, and a ref object
+watch(
+  [num, () => wizard1.value.name, wizard2],
+  (newValue, oldValue) => {
+    console.log(
+      'Watch an array of ref(primitive value), a property of a ref(object), and a ref(object)'
+    )
+  },
+  {
+    deep: true
+  }
+)
 </script>
 
 <style scoped>
-.inactive {
-  color: red;
-  text-decoration: line-through;
+.card {
+  background-color: purple;
+  color: white;
+  padding: 20px 10px;
+  margin-bottom: 10px;
 }
 </style>
