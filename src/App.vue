@@ -1,10 +1,16 @@
 <template>
-  <BlogPost v-for="post in posts" :key="post.id" v-bind="post" @delete-blog-post="processDelete"></BlogPost>
+  <BlogPost 
+    v-for="post in posts" 
+    :key="post.id"
+    :id="post.id"
+    v-model:blog-post-title="post.blogPostTitle"
+    v-model:blog-post-content="post.blogPostContent"
+    @delete-blog-post="processDelete"
+    >
+    </BlogPost>
 </template>
 
 <script setup>
-//Component custom events are how children communicate to parent components
-//Essential for clean usability
 import { ref } from 'vue';
 import BlogPost from './BlogPost.vue';
 
@@ -32,7 +38,6 @@ let posts = ref([
   }
 ])
 
-//function handlers for $emit functions are automatically passed the variable
 function processDelete(id) {
   let index = posts.value.findIndex((item) => item.id == id)
   posts.value.splice(index,1)
