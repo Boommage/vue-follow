@@ -1,19 +1,23 @@
 <template>
-  <!-- Template Content - Content present inside the element -->
-   <!-- By default components do not recieve template content -->
-    <!-- Vue slots enables the ability to do this -->
-  <AlertBox></AlertBox>
-  <AlertBox></AlertBox>
-  <AlertBox>
-    <h1>The request timed out. Please refresh and try again...</h1>
-  </AlertBox>
-  <h1>Hello, Slots!</h1>
+  <Base_Layout>
+    <!-- v-slot has the shorthand, # -->
+    <template #header>
+      <h1>Here might be a page title</h1>
+    </template>
+
+      <p>A paragraph of the main content</p>
+      <p>Another one</p>
+
+    <template v-slot:footer>
+      <p>Here is some contact info</p>
+    </template>
+  </Base_Layout>
 </template>
 
 <script setup>
-import AlertBox from './AlertBox.vue';
+import Base_Layout from './Base_Layout.vue';
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 
 </style>
