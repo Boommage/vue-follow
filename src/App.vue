@@ -1,13 +1,62 @@
 <template>
-  <div>
-    Hello Vue
-  </div>
+  <!-- Scoped slots are popular in vue component libraries -->
+  <StudentList :list="list">
+    <template v-slot="{ stu }">
+      <span :class="{cursed: stu.name == 'Harry'}">{{ stu.name }}</span>
+    </template>
+  </StudentList>
+
+  <hr>
+  <el-table :data="todoList" style="width: 100%">
+    <el-table-column prop="userID" label="User ID" width="180" />
+    <el-table-column prop="id" label="ID" width="180" />
+    <el-table-column prop="title" label="Title" />
+    <el-table-column prop="completed" label="Status">
+      <template v-slot="{ row }">
+        <el-tag type="success" v-if="row.completed">Completed</el-tag>
+        <el-tag type="danger" v-else>Incomplete</el-tag>
+      </template>
+    </el-table-column>
+  </el-table>
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue';
+import StudentList from './StudentList.vue';
+
+const list = ref([
+  {
+    id: 1,
+    name: 'Harry'
+  },
+  {
+    id: 2,
+    name: 'Hermione'
+  },
+  {
+    id: 3,
+    name: 'Ron'
+  }
+])
+
+const todoList = ref([])
+
+async function getTodoList() {
+  const response = await fetch("https://jsonplaceholder.typicode.com/todos")
+  const data = await response.json() //converts json obj to js obj
+  console.log(data)
+  todoList.value = data
+}
+
+//on page load get arr of 200 todos
+onMounted(() => {
+  getTodoList()
+})
 
 </script>
 
-<style lang="scss" scoped>
-
+<style scoped>
+.cursed {
+  color: red;
+}
 </style>
