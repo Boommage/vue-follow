@@ -5,6 +5,10 @@
          <router-link :to="{ name: 'home'}">Home</router-link>
          <router-link :to="{ name: 'blogPosts'}">Blog Posts</router-link>
          <router-link :to="{ name: 'about'}">About</router-link>
+         <!-- views are also vue components but they are special "route components" -->
+          <!-- router components are rendered in the router-view component -->
+
+        
     </nav>
 </template>
 
