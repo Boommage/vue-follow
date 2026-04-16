@@ -21,6 +21,7 @@ nav {
     display: flex;
     justify-content: center;
     padding: 1.5rem;
+    margin: 1rem;
     background-color: #f5f5f5;
     border-radius: 8px;
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
