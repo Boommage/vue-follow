@@ -3,8 +3,11 @@
         <aside class="blog-post-list">
             <BlogPostList></BlogPostList>
         </aside>
-        <main class="blog-post-content">
-            <router-view></router-view>
+        <main class="blog-post-content-with-sidebar">
+            <!-- This is the default router view -->
+            <router-view class="blog-post-content" name="default"></router-view>
+            <!-- This is the named router view -->
+            <router-view class="blog-post-content " name="sidebar"></router-view>
         </main>
     </div>
 </template>
@@ -18,6 +21,7 @@ import BlogPostList from '@/components/BlogPostList.vue';
 <style lang="scss" scoped>
 .blog-posts-layout {
     display: flex;
+    width: 100%;
     gap: 1rem;
 
     .blog-post-list {
@@ -25,6 +29,14 @@ import BlogPostList from '@/components/BlogPostList.vue';
     }
     .blog-post-content {
         flex: 0 0 75%;
+    }
+    .blog-post-content-with-sidebar {
+        display: flex;
+        flex: 0 0 75%;
+
+        .blog-post-content {
+            flex: 1; //take up the remaining space
+        }
     }
 }
 </style>

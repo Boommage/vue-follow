@@ -4,14 +4,14 @@
         <div v-if="loading">Loading...</div>
         <div v-else-if="err">{{ err }}</div>
         <!-- A list of clickable blog posts titles will go here -->
-         <div class="blog-post-list" v-else>
+        <div class="blog-post-list" v-else>
             <router-link 
                 v-for="post in blogPosts" 
                 :key="post.id" 
-                :to="{ name: 'post', params: { id: post.id} }">
+                :to="{ name: 'post', params: { id: post.id} }" class="blog-item">
                 {{ post.title }}
             </router-link>
-         </div>
+        </div>
     </div>
 </template>
  
