@@ -2,9 +2,14 @@
     <nav>
         <!-- vue router provides built-in nav links called router-links -->
          <!-- it is actually a bad idea to hardcode router links -->
-         <router-link :to="{ name: 'home'}">Home</router-link>
-         <router-link :to="{ name: 'blogPosts'}">Blog Posts</router-link>
-         <router-link :to="{ name: 'about'}">About</router-link>
+        <router-link :to="{ name: 'home'}">Home</router-link>
+        <router-link :to="{ name: 'blogPosts'}">Blog Posts</router-link>
+        <!-- <router-link :to="{ name: 'about'}">About</router-link> -->
+
+        <!-- we can implement router links as a regular link -->
+        <a href="#" @click="goToAbout" :class="{'router-link-active': $route.name === 'about'}">
+            About
+        </a>
          <!-- views are also vue components but they are special "route components" -->
           <!-- router components are rendered in the router-view component -->
 
@@ -13,6 +18,13 @@
 </template>
 
 <script setup>
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+
+function goToAbout() {
+    router.push({ name: 'about'})   
+}
 
 </script>
 
