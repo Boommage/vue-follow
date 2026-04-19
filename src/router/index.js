@@ -7,8 +7,6 @@ import Home from "@/views/Home.vue";
 import BlogPosts from "@/views/BlogPosts.vue";
 import About from "@/views/About.vue";
 import Post from "@/views/Post.vue";
-import BlogPostsGreeting from "@/views/BlogPostsGreeting.vue";
-import NotFound from "@/views/NotFound.vue";
 
 //create a router instance 
 
@@ -23,20 +21,14 @@ const router = createRouter({
         {path: '/', name:'home', component: Home},
         {
             path: '/blogPosts',
-            name: 'blogPosts',
+            name: '/blogPosts',
             component: BlogPosts,
-            redirect: { name: 'blogPostsGreeting' },
             children: [
-                {path: '',  name: 'blogPostsGreeting', component: BlogPostsGreeting},
-                {path: '/blogPosts/:id(\\d+)', name:'post', component: Post},
+                {path: '/blogPosts/:id', name:'post', component: Post}
             ]
         },
-        {path: '/about', name:'about',component: About},
-        {
-            path: '/:pathMatch(.*)*', //Match any path that hasn't been matched
-            name: 'notFound',
-            component: NotFound
-        },
+        {path: '/blogPosts',name:'blogPosts', component: BlogPosts},
+        {path: '/about', name:'about',component: About}
     ]
 })
 
