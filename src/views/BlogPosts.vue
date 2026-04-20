@@ -5,7 +5,15 @@
         </aside>
         <main class="blog-post-content-with-sidebar">
             <!-- This is the default router view -->
-            <router-view class="blog-post-content" name="default"></router-view>
+            <router-view class="blog-post-content" name="default" v-slot="{ Component, route }">
+                <transition 
+                    mode="out-in" 
+                    enter-active-class="animate__animated animate__fadeIn animate__rotateInDownLeft animate__faster"
+                    leave-active-class="animate__animated animate__fadeOut animate__rotateOutUpRight animate__faster"
+                >
+                    <component :is="Component" :key="route.path"/>
+                </transition>
+            </router-view>
             <!-- This is the named router view -->
             <router-view class="blog-post-content " name="sidebar"></router-view>
         </main>
