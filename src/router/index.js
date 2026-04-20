@@ -10,6 +10,9 @@ import Post from "@/views/Post.vue";
 import BlogPostsGreeting from "@/views/BlogPostsGreeting.vue";
 import NotFound from "@/views/NotFound.vue";
 import Ads from "@/views/Ads.vue";
+import Login from "@/views/Login.vue";
+import MainLayout from "@/views/MainLayout.vue";
+import { isAuthenticated } from "@/apis/auth";
 
 //create a router instance 
 
@@ -23,23 +26,56 @@ const router = createRouter({
   history: createWebHistory(),
   // Define some routes, each route record should map to a component
   routes: [
-    { path: '/', name: 'home', component: Home },
     {
-      path: '/blogPosts',
-      name: 'blogPosts',
-      component: BlogPosts,
-      redirect: { name: 'blogPostsGreeting' },
+      path: '/',
+      name: 'mainLayout',
+      component: MainLayout,
+      redirect: { name: 'home '},
       children: [
-        { path: '', name: 'blogPostsGreeting', component: BlogPostsGreeting },
-        { path: '/blogPosts/:id(\\d+)', name: 'post', 
-          components: {
-            default: Post,
-            sidebar: Ads
-          },
+        { 
+          path: '/home', 
+          name: 'home', 
+          component: Home, 
+          meta: {requiresAuth: false},
         },
-      ],
+        {
+          path: '/blogPosts',
+          name: 'blogPosts',
+          component: BlogPosts,
+          redirect: { name: 'blogPostsGreeting' },
+          children: [
+            { 
+              path: '',
+              name: 'blogPostsGreeting', 
+              component: BlogPostsGreeting,
+              meta: {requiresAuth: false},
+            },
+            { 
+              path: '/blogPosts/:id(\\d+)', 
+              name: 'post', 
+              components: {
+                default: Post,
+                sidebar: Ads
+              },
+              meta: {requiresAuth: true},
+            },
+          ],
+        },
+        { 
+          path: '/about', 
+          name: 'about', 
+          component: About,
+          meta: {requiresAuth: false},
+        },
+      ]
     },
-    { path: '/about', name: 'about', component: About },
+    {
+      path: 
+      '/login', 
+      name: 
+      'login', component: Login,
+      meta: {requiresAuth: false},
+    },
     {
       path: '/:pathMatch(.*)*', // Match any path that hasn't been matched by a previous route
       name: 'notFound',
@@ -47,6 +83,22 @@ const router = createRouter({
     },
   ],
 })
+
+router.beforeEach((to, from) => {
+  console.log(from.name, '->', to.name);
+  
+  if(to.meta.requiresAuth && !isAuthenticated.value) {
+    //redirect to login page with prev requested route as a query param
+    return { name: 'login', query: { redirect: to.fullPath } } //to.fullPath adds the blogPosts/1, /2, /3 etc to the path
+  }
+  //return true //allow the nav
+  //return false //cancel the nav
+})
+
+router.afterEach((to, from) => {
+  console.log(`Successfully navigated to: ${to.fullPath}`);
+})
+
 
 //export the defined router instance
 export default router

@@ -17,7 +17,7 @@
 
 <script setup>
 import api from '@/apis/blogPosts'
-import { onMounted, ref, watch } from 'vue';
+import { onBeforeUpdate, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 
@@ -29,6 +29,19 @@ const route = useRoute()
 //due to watcher this onMounted is no longer needed - BUT WE NEED TO MAKE WATCHER NOT LAZY
 // onMounted(() => loadBlogPost(route.params.id))
 
+watch(() => route.params.id, (newId, oldId) => {
+    loadBlogPost(newId)
+}, {immediate: true})
+
+//we are bringing this back to introduce navigation guards
+// onMounted(() => {
+//     loadBlogPost(route.params.id)
+// })
+
+// onBeforeUpdate((to, from) => {
+//     loadBlogPost(to.params.id)
+// })
+
 async function loadBlogPost(id) {
     try {
         blogPost.value = await api.findById(id)
@@ -39,9 +52,7 @@ async function loadBlogPost(id) {
     }
 }
 
-watch(() => route.params.id, (newId, oldId) => {
-    loadBlogPost(newId)
-}, {immediate: true})
+
 
 </script>
 

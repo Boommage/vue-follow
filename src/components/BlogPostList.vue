@@ -31,7 +31,7 @@ async function loadBlogPosts() {
     try {
         blogPosts.value = await api.findAll()
     } catch (error) {
-        err.value = 'An error occured while fetching the blog posts'
+        err.value = 'An error occurred while fetching the blog posts'
     } finally {
         loading.value = false
     }
