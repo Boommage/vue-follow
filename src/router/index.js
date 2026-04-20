@@ -14,7 +14,7 @@ import { createRouter, createWebHistory } from "vue-router"
 // import Ads from "@/views/Ads.vue";
 // import Login from "@/views/Login.vue";
 // import MainLayout from "@/views/MainLayout.vue";
-import { isAuthenticated } from "@/apis/auth";
+import { getUserRole, isAuthenticated } from "@/apis/auth";
 
 //create a router instance 
 
@@ -56,13 +56,15 @@ const router = createRouter({
           path: '/home', 
           name: 'home', 
           component: () => import('@/views/Home.vue'),
-          meta: {requiresAuth: false},
+          meta: {requiresAuth: false, title: 'Home', isNavLink: true},
         },
         {
           path: '/blogPosts',
           name: 'blogPosts',
           component: () => import('@/views/BlogPosts.vue'),
           meta: {
+            title: 'Blog Posts', 
+            isNavLink: true,
             enterAnimation: 'animate__animated animate__bounceIn',
             leaveAnimation: 'animate__animated animate__bounceOut'
           },
@@ -89,7 +91,7 @@ const router = createRouter({
           path: '/about', 
           name: 'about', 
           component: () => import('@/views/About.vue'),
-          meta: {requiresAuth: false},
+          meta: {requiresAuth: false, title: 'About', isNavLink: true},
         },
       ]
     },
@@ -115,8 +117,12 @@ router.beforeEach((to, from) => {
     //redirect to login page with prev requested route as a query param
     return { name: 'login', query: { redirect: to.fullPath } } //to.fullPath adds the blogPosts/1, /2, /3 etc to the path
   }
-  //return true //allow the nav
-  //return false //cancel the nav
+  
+  const userRole = getUserRole()
+  //check role based offest
+  if(to.meta.roles && !to.meta.roles.includes(userRole)) {
+    return { name: 'home' }
+  }
 })
 
 router.afterEach((to, from) => {

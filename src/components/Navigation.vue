@@ -1,30 +1,20 @@
 <template>
     <nav>
-        <!-- vue router provides built-in nav links called router-links -->
-         <!-- it is actually a bad idea to hardcode router links -->
-        <router-link :to="{ name: 'home'}">Home</router-link>
-        <router-link :to="{ name: 'blogPosts'}">Blog Posts</router-link>
-        <!-- <router-link :to="{ name: 'about'}">About</router-link> -->
-
-        <!-- we can implement router links as a regular link -->
-        <a href="#" @click="goToAbout" :class="{'router-link-active': $route.name === 'about'}">
-            About
-        </a>
-         <!-- views are also vue components but they are special "route components" -->
-          <!-- router components are rendered in the router-view component -->
-
-        
+        <router-link 
+            v-for="route in navRoutes"
+            :key="route.path"
+            :to="route.path"
+        >
+            {{ route.meta.title }}
+        </router-link>
     </nav>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router';
+import { useNavStore } from '@/stores/navStore';
 
-const router = useRouter();
+const { navRoutes } = useNavStore()
 
-function goToAbout() {
-    router.push({ name: 'about'})   
-}
 
 </script>
 

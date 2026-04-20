@@ -17,7 +17,9 @@
 </template>
 
 <script setup>
-import { login } from '@/apis/auth';
+import { login, getUserRole} from '@/apis/auth';
+import { vipRoute } from '@/router/dynamicRoutes';
+import { useNavStore } from '@/stores/navStore';
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -28,9 +30,19 @@ const password = ref('')
 const router = useRouter()
 const route = useRoute()
 
+const { updateNavRoutes } = useNavStore
+
 async function handleLogin() {
     try {
         await login(username.value, password.value)
+
+        const userRole = getUserRole()
+
+        //dynamically add vip route if user is vip and route is not already added
+        if(userRole === 'vip' && !router.hasRoute('vipExclusive')) {
+            router.addRoute('mainLayout', vipRoute)
+            updateNavRoutes() //update the nav store to reflect new routes 
+        }
 
         //redirect to the page the user og wanted to visit or fallback to home
         const redirectPath = route.query.redirect || { name: 'home'}
